@@ -97,9 +97,10 @@ jobs:
               text = re.sub(r'compileSdkVersion\s*=\s*\d+', 'compileSdkVersion = 36', text)
               text = re.sub(r'targetSdkVersion\s*=\s*\d+', 'targetSdkVersion = 36', text)
               text = re.sub(r'minSdkVersion\s*=\s*\d+', 'minSdkVersion = 24', text)
+              text = text.replace('ext {', "ext {\n    playServicesAdsVersion = '23.6.0'", 1)
               variables.write_text(text)
 
-          print("AGP 8.6.1, Gradle 8.7, API 36 & minSdk 24 configured")
+          print("AGP 8.6.1, Gradle 8.7, API 36, minSdk 24 & AdMob SDK 23.6.0 configured")
           PY
 
       - name: Sync Capacitor
@@ -184,12 +185,20 @@ jobs:
           gradle = Path("android/app/build.gradle")
           text = gradle.read_text()
 
-          text = re.sub(r'versionCode\s+\d+', 'versionCode 16', text, count=1)
-          text = re.sub(r'versionName\s+"[^"]+"', 'versionName "1.1.5"', text, count=1)
+          text = re.sub(r'versionCode\s+\d+', 'versionCode 17', text, count=1)
+          text = re.sub(r'versionName\s+"[^"]+"', 'versionName "1.1.6"', text, count=1)
 
           gradle.write_text(text)
-          print("Version Code: 16, Version Name: 1.1.5")
+          print("Version Code: 17, Version Name: 1.1.6")
           PY
+
+      - name: Check AdMob SDK Version
+        run: |
+          cd android
+          chmod +x gradlew
+          deps=$(./gradlew app:dependencies --configuration releaseRuntimeClasspath --no-daemon)
+          echo "$deps" | grep "play-services-ads"
+          echo "$deps" | grep -Eq "play-services-ads:(23\.6\.0|.*-> 23\.6\.0)"
 
       - name: Build Release AAB
         run: |
@@ -205,6 +214,6 @@ jobs:
       - name: Upload AAB
         uses: actions/upload-artifact@v4
         with:
-          name: iq-cards-game-api36-aab-v16
+          name: iq-cards-game-api36-aab-v17
           path: android/app/build/outputs/bundle/release/app-release.aab
           
