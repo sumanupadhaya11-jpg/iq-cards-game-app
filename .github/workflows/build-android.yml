@@ -75,54 +75,37 @@ jobs:
 
           build_gradle = root / "build.gradle"
           text = build_gradle.read_text()
-
           text = re.sub(
               r'com\.android\.tools\.build:gradle:[0-9.]+',
               'com.android.tools.build:gradle:8.6.1',
               text
           )
-
           build_gradle.write_text(text)
 
           wrapper = root / "gradle/wrapper/gradle-wrapper.properties"
           text = wrapper.read_text()
-
           text = re.sub(
               r'distributionUrl=.*',
               'distributionUrl=https\\://services.gradle.org/distributions/gradle-8.7-bin.zip',
               text
           )
-
           wrapper.write_text(text)
 
           variables = root / "variables.gradle"
-
           if variables.exists():
               text = variables.read_text()
-
-              text = re.sub(
-                  r'compileSdkVersion\s*=\s*\d+',
-                  'compileSdkVersion = 36',
-                  text
-              )
-
-              text = re.sub(
-                  r'targetSdkVersion\s*=\s*\d+',
-                  'targetSdkVersion = 36',
-                  text
-              )
-
+              text = re.sub(r'compileSdkVersion\s*=\s*\d+', 'compileSdkVersion = 36', text)
+              text = re.sub(r'targetSdkVersion\s*=\s*\d+', 'targetSdkVersion = 36', text)
+              text = re.sub(r'minSdkVersion\s*=\s*\d+', 'minSdkVersion = 24', text)
               variables.write_text(text)
 
-          print("AGP 8.6.1 configured")
-          print("Gradle 8.7 configured")
-          print("Android API 36 configured")
+          print("AGP 8.6.1, Gradle 8.7, API 36 & minSdk 24 configured")
           PY
 
       - name: Sync Capacitor
         run: npx cap sync android
 
-      - name: Ensure API 36 in app build.gradle
+      - name: Lock API 36 & Min SDK 24 in app build.gradle
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -133,29 +116,11 @@ jobs:
 
           text = re.sub(r'compileSdk\s+\d+', 'compileSdk 36', text)
           text = re.sub(r'targetSdk\s+\d+', 'targetSdk 36', text)
+          text = re.sub(r'minSdkVersion\s+\d+', 'minSdkVersion 24', text)
+          text = re.sub(r'minSdk\s+\d+', 'minSdk 24', text)
 
           gradle.write_text(text)
-          print("API 36 confirmed in app/build.gradle")
-          PY
-
-      - name: Ensure Min SDK 24 in app build.gradle
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-
-          gradle = Path("android/app/build.gradle")
-          text = gradle.read_text()
-
-          if "minSdk" in text:
-              text = re.sub(r'minSdk\s+\d+', 'minSdk 24', text)
-          elif "minSdkVersion" in text:
-              text = re.sub(r'minSdkVersion\s+\d+', 'minSdkVersion 24', text)
-          else:
-              text = re.sub(r'defaultConfig \{', 'defaultConfig {\n        minSdkVersion 24', text)
-
-          gradle.write_text(text)
-          print("minSdk 24 confirmed in app/build.gradle")
+          print("Locked API 36 & minSdk 24 in app/build.gradle")
           PY
 
       - name: Configure AdMob Strings
@@ -164,9 +129,7 @@ jobs:
           from pathlib import Path
 
           strings_path = Path("android/app/src/main/res/values/strings.xml")
-
-          if not strings_path.parent.exists():
-              strings_path.parent.mkdir(parents=True, exist_ok=True)
+          strings_path.parent.mkdir(parents=True, exist_ok=True)
 
           admob_entries = {
               "admob_app_id": "ca-app-pub-2783798495093877~9817320811",
@@ -201,18 +164,15 @@ jobs:
           text = manifest.read_text()
 
           perm = '    <uses-permission android:name="android.permission.INTERNET" />'
-          if "android.permission.INTERNET" not in text and "<manifest" in text:
+          if "android.permission.INTERNET" not in text and "<application" in text:
               text = text.replace("<application", perm + "\n\n    <application", 1)
 
           metadata = '        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="@string/admob_app_id" />'
-
           if "com.google.android.gms.ads.APPLICATION_ID" not in text:
               text = text.replace("</application>", metadata + "\n    </application>")
-              manifest.write_text(text)
-              print("AdMob meta-data added to manifest")
-          else:
-              manifest.write_text(text)
-              print("AdMob meta-data already present")
+
+          manifest.write_text(text)
+          print("AdMob manifest configured")
           PY
 
       - name: Set Version
@@ -224,24 +184,11 @@ jobs:
           gradle = Path("android/app/build.gradle")
           text = gradle.read_text()
 
-          text = re.sub(
-              r'versionCode\s+\d+',
-              'versionCode 15',
-              text,
-              count=1
-          )
-
-          text = re.sub(
-              r'versionName\s+"[^"]+"',
-              'versionName "1.1.4"',
-              text,
-              count=1
-          )
+          text = re.sub(r'versionCode\s+\d+', 'versionCode 15', text, count=1)
+          text = re.sub(r'versionName\s+"[^"]+"', 'versionName "1.1.4"', text, count=1)
 
           gradle.write_text(text)
-
-          print("Version Code: 15")
-          print("Version Name: 1.1.4")
+          print("Version Code: 15, Version Name: 1.1.4")
           PY
 
       - name: Build Release AAB
