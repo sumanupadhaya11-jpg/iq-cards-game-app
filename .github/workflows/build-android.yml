@@ -138,6 +138,26 @@ jobs:
           print("API 36 confirmed in app/build.gradle")
           PY
 
+      - name: Ensure Min SDK 24 in app build.gradle
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          gradle = Path("android/app/build.gradle")
+          text = gradle.read_text()
+
+          if "minSdk" in text:
+              text = re.sub(r'minSdk\s+\d+', 'minSdk 24', text)
+          elif "minSdkVersion" in text:
+              text = re.sub(r'minSdkVersion\s+\d+', 'minSdkVersion 24', text)
+          else:
+              text = re.sub(r'defaultConfig \{', 'defaultConfig {\n        minSdkVersion 24', text)
+
+          gradle.write_text(text)
+          print("minSdk 24 confirmed in app/build.gradle")
+          PY
+
       - name: Configure AdMob Strings
         run: |
           python3 - <<'PY'
