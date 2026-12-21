@@ -226,22 +226,22 @@ jobs:
 
           text = re.sub(
               r'versionCode\s+\d+',
-              'versionCode 14',
+              'versionCode 15',
               text,
               count=1
           )
 
           text = re.sub(
               r'versionName\s+"[^"]+"',
-              'versionName "1.1.3"',
+              'versionName "1.1.4"',
               text,
               count=1
           )
 
           gradle.write_text(text)
 
-          print("Version Code: 14")
-          print("Version Name: 1.1.3")
+          print("Version Code: 15")
+          print("Version Name: 1.1.4")
           PY
 
       - name: Build Release AAB
@@ -258,6 +258,6 @@ jobs:
       - name: Upload AAB
         uses: actions/upload-artifact@v4
         with:
-          name: iq-cards-game-api36-aab-v14
+          name: iq-cards-game-api36-aab-v15
           path: android/app/build/outputs/bundle/release/app-release.aab
           
